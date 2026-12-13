@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Juegos de handball · ZamuProg</title>
+<meta name="claude:search" content="Menú para elegir entre dos juegos de handball: Super 8 Minis, un torneo de 7 contra 7 visto desde arriba, y HandBall Mano a Mano, un duelo de arquero contra lanzador. Dos tarjetas con botón de jugar; juegos de deportes y reflejos.">
+<meta name="description" content="Dos juegos de handball gratis para jugar en el navegador: Super 8 Minis y HandBall Mano a Mano.">
+<meta property="og:title" content="Juegos de handball · ZamuProg">
+<meta property="og:description" content="Elegí tu juego: torneo Super 8 Minis o el duelo HandBall Mano a Mano.">
+<meta name="theme-color" content="#0b0f1c">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#eef2ff;background:linear-gradient(#070a14,#1f3a78 60%,#1f5aa6);display:flex;flex-direction:column}
+  header{text-align:center;padding:8vh 18px 3vh}
+  h1{margin:0;font-size:clamp(30px,6vw,60px);letter-spacing:.5px;text-shadow:0 4px 18px rgba(0,0,0,.5)}
+  h1 span{color:#ffd400}
+  .tag{display:inline-block;margin-top:14px;padding:8px 20px;border-radius:999px;background:rgba(8,14,40,.92);border:1px solid #2b3658;font-weight:700;font-size:clamp(14px,2.4vw,19px)}
+  main{flex:1;max-width:980px;width:100%;margin:0 auto;padding:10px 18px 30px;display:grid;grid-template-columns:1fr 1fr;gap:20px;align-content:start}
+  .game{display:flex;flex-direction:column;background:#141b31;border:1px solid #2b3658;border-radius:18px;padding:24px;box-shadow:0 14px 40px rgba(0,0,0,.4)}
+  .ico{font-size:44px;line-height:1}
+  .game h2{margin:10px 0 6px;font-size:26px}
+  .game.a h2{color:#ffd400}
+  .game.b h2{color:#ff6b74}
+  .game p{margin:0 0 16px;color:#cdd7f3;line-height:1.5;flex:1}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+  .chips span{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:#24304f;border:1px solid #3a4a75;color:#dbe6ff}
+  .play{display:block;text-align:center;text-decoration:none;font-weight:800;font-size:19px;padding:13px;border-radius:12px;color:#111;background:#ffd400}
+  .game.b .play{background:#e23d48;color:#fff}
+  .play:hover{filter:brightness(1.08)}
+  footer{text-align:center;padding:6px 18px 30px;color:#9fb0d9;font-size:14px}
+  footer b{color:#ffd400}
+  @media(max-width:700px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>JUEGOS DE <span>HANDBALL</span></h1>
+  <div class="tag">Elegí tu juego</div>
+</header>
+<main>
+  <section class="game a">
+    <div class="ico">🏆</div>
+    <h2>Super 8 Minis</h2>
+    <p>Torneo de handball 7 contra 7 visto desde arriba. Manejás a tu equipo en cuartos, semifinales y final: pasás, tirás y defendés.</p>
+    <div class="chips"><span>Torneo de 8 equipos</span><span>Vista desde arriba</span><span>7 metros</span></div>
+    <a class="play" href="super8.html">▶ Jugar Super 8 Minis</a>
+  </section>
+  <section class="game b">
+    <div class="ico">🥅</div>
+    <h2>HandBall Mano a Mano</h2>
+    <p>Un duelo entre arquero y lanzador. Atajá leyendo las señales del rival o lanzá y engañá al arquero con amagues.</p>
+    <div class="chips"><span>Arquero o lanzador</span><span>5 niveles</span><span>Reflejos</span></div>
+    <a class="play" href="game.html">▶ Jugar Mano a Mano</a>
+  </section>
+</main>
+<footer>Juegos de <b>ZamuProg</b></footer>
+</body>
+</html>
