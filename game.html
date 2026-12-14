@@ -705,6 +705,7 @@ function finishShot(saved, how, miss=null){
 let last = performance.now();
 function frame(now){
   const dt = Math.min(0.05, (now-last)/1000); last = now; if (!paused) clock += dt;
+  if (W !== innerWidth || H !== innerHeight) resize();
   try { if (!paused) update(dt); draw(); syncPauseBtn(); } catch(err){ if (!window.__errShown){ window.__errShown = 1; console.error(err); } }
   requestAnimationFrame(frame);
 }
