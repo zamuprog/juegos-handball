@@ -78,6 +78,26 @@
   #btnPause{display:none;position:fixed;right:10px;top:calc(50% - 20px);z-index:6;width:40px;height:40px;padding:0;border-radius:50%;place-items:center;font-size:17px;line-height:1;background:rgba(8,14,40,.7);color:#dbe6ff;border:1px solid #2b3658;opacity:.8}
   #btnPause:hover,#btnPause:focus-visible{opacity:1;filter:none}
   #pauseOv{z-index:40}
+  input{-webkit-user-select:text;user-select:text}
+  .me{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;justify-content:center;margin:0 0 16px;padding:12px 14px;background:#0f1528;border:1px solid #2b3658;border-radius:12px}
+  .me label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:#9fb0d9;text-align:left;letter-spacing:.3px}
+  .me input{background:#1a2342;color:#fff;border:1px solid #3a4a75;border-radius:9px;font:700 18px system-ui,sans-serif;padding:9px 12px;outline:none}
+  .me input:focus{border-color:#ffd400}
+  .me input.bad{border-color:#e23d48;animation:shk .3s}
+  #pName{width:min(250px,56vw)} #pNum{width:74px;text-align:center}
+  @keyframes shk{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+  .rank{width:100%;border-collapse:collapse;font-size:15px;margin:0 0 16px}
+  .rank th{color:#9fb0d9;font-size:12px;text-transform:uppercase;letter-spacing:.5px;text-align:left;padding:4px 8px;border-bottom:1px solid #2b3658}
+  .rank td{padding:7px 8px;border-bottom:1px solid #1d2745;color:#eef2ff}
+  .rank td.n,.rank th.n{text-align:center} .rank td.p,.rank th.p{text-align:right}
+  .rank td.p{color:#ffd400;font-weight:800}
+  .rank tr.me2 td{background:rgba(255,212,0,.16)}
+  .rank tr:nth-child(-n+3) td:first-child{font-weight:800;color:#ffd400}
+  .rank small{color:#7f8fb8;font-weight:600}
+  .toggle.on{background:#ffd400;color:#111;border-color:#ffd400}
+  .rank-empty{color:#9fb0d9;text-align:center;margin:8px 0 18px}
+  #midRank h3{margin:6px 0 8px;font-size:17px;color:#ffd400}
+  #midRank .rank{font-size:13px} #midRank .rank td{padding:4px 8px}
 </style>
 </head>
 <body>
@@ -88,6 +108,11 @@
   <div class="card wide">
     <h1>HANDBALL <span>MANO A MANO</span></h1>
     <p class="sub" id="menuSub">Elegí tu rol: ¿atajás o lanzás?</p>
+    <div class="me">
+      <label>TU NOMBRE<input id="pName" maxlength="14" placeholder="Ej: Zamu" autocomplete="off" autocapitalize="words" spellcheck="false"></label>
+      <label>CAMISETA<input id="pNum" inputmode="numeric" maxlength="2" placeholder="N°" autocomplete="off"></label>
+      <button id="btnRank" class="toggle" type="button">🏆 Ranking</button>
+    </div>
     <div class="modes">
       <section class="mode gk">
         <h3>Arquero</h3>
@@ -197,10 +222,19 @@
   <button id="btnFeint">↔<small>amagar</small></button><button id="btnShoot" class="red">●<small>lanzar</small></button>
 </div>
 
+<div id="rankOv" class="ov hidden" style="z-index:45">
+  <div class="card">
+    <h2>🏆 Top 10 · Mejores puntajes</h2>
+    <div id="rankBody"></div>
+    <div class="row"><button id="rankClose" type="button">Cerrar</button><button id="rankClear" class="toggle" type="button">Borrar ranking</button></div>
+  </div>
+</div>
+
 <div id="mid" class="ov hidden">
   <div class="card">
     <h2 id="midTitle"></h2>
     <div class="stats" id="midStats"></div>
+    <div id="midRank"></div>
     <div class="row"><button id="btnMid"></button><button id="btnMenu" class="toggle">Menú principal</button></div>
   </div>
 </div>
@@ -511,7 +545,7 @@ function defHit(P0, P1, withArc){
 // ---------- Modo lanzador ----------
 function newShotSH(){
   const pi = Math.floor(Math.random()*POSITIONS.length), pos = POSITIONS[pi], ai = AI[levelIdx];
-  const pl = { name:'Vos', number:4, lefty:false, pos:pi, tend:Array(9).fill(1/9) };
+  const pl = { name:myName(), number:myNum(), lefty:false, pos:pi, tend:Array(9).fill(1/9) };
   aim = [0, 1.0]; aiming = false;
   shooter = { pl, pos, x:pos.x, z:pos.z, hand:1, intent:4, armRow:1, shCol:1, gazeCol:1, target:[0,1,0], changed:false, feint:null, fired:false, power:1 };
   const a1 = Math.atan2(-GOAL_HW-pos.x, pos.z), a2 = Math.atan2(GOAL_HW-pos.x, pos.z), am = (a1+a2)/2;
@@ -984,7 +1018,7 @@ function drawGK(){
   const p = currentPose(), cx = gk.x + p.shift, z = gk.z;
   const jy = jumpY(clock), W3 = q => [cx + q[0], q[1] + jy, z];
   shadow(cx, z, 0.55 - jy*0.3, 0.35 - jy*0.25);
-  const kit = mode==='gk' ? { shirt:'#2a6fdb', trim:'#0f2f73', num:'4' } : { shirt:'#1fa65a', trim:'#0b5a2f', num:'12' };
+  const kit = mode==='gk' ? { shirt:'#2a6fdb', trim:'#0f2f73', num:myNum() } : { shirt:'#1fa65a', trim:'#0b5a2f', num:'12' };
   drawBody(poseJoints(p, W3), { ...kit, shorts:'#141b30', sock:kit.shirt, shoe:'#f4f4f4', shoeAcc:kit.trim, skin:'#e0ac80', hair:'#3a2a1a', gloves:'#2fd07a', longSleeve:true, front:true });
 }
 const DEF_LOOK = [ { skin:'#d9a27a', hair:'#2a1d14' }, { skin:'#a86f4c', hair:'#140e0a' }, { skin:'#f0c8a0', hair:'#7a4a22' }, { skin:'#8d5a3b', hair:'#0e0a08' }, { skin:'#e6b48c', hair:'#3b2a20' } ];
@@ -1200,6 +1234,63 @@ function drawMinimap(){
 }
 function drawMenuBg(){ const g = ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,'#0b1022'); g.addColorStop(1,'#1f5aa6'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H); }
 
+// ---------- Jugador y ranking ----------
+// Ranking mundial: pegá acá la URL de tu Firebase Realtime Database (sin barra final).
+// Ejemplo: 'https://handball-ranking-default-rtdb.firebaseio.com'. Vacío = solo ranking local.
+const RK_URL = 'https://handball-ranking-default-rtdb.firebaseio.com';
+const RK_KEY = 'hb-ranking', PL_KEY = 'hb-player', PEND_KEY = 'hb-pending';
+let me = { name:'', num:'' };
+try { const v = JSON.parse(localStorage.getItem(PL_KEY) || 'null'); if (v && typeof v.name === 'string') me = { name:v.name.slice(0,14), num:String(v.num||'').slice(0,2) }; } catch(e){}
+const pNameEl = document.getElementById('pName'), pNumEl = document.getElementById('pNum');
+pNameEl.value = me.name; pNumEl.value = me.num;
+pNumEl.addEventListener('input', () => { pNumEl.value = pNumEl.value.replace(/\D/g,'').slice(0,2); });
+function readMe(){ me = { name: pNameEl.value.trim().replace(/\s+/g,' ').slice(0,14), num: pNumEl.value.replace(/\D/g,'').slice(0,2) };
+  try { localStorage.setItem(PL_KEY, JSON.stringify(me)); } catch(e){} return me; }
+const myNum = () => me.num !== '' ? me.num : '4';
+const myName = () => me.name || 'Vos';
+function loadAll(){ try { const a = JSON.parse(localStorage.getItem(RK_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
+const roleOf = r => r.role === 'gk' ? 'gk' : 'sh';
+function loadRank(role){ return loadAll().filter(r => roleOf(r) === role).sort((x,y) => y.score - x.score || x.t - y.t).slice(0,10); }
+function addRank(entry){ const role = roleOf(entry); const mine = loadRank(role); mine.push(entry);
+  mine.sort((x,y) => y.score - x.score || x.t - y.t); const top = mine.slice(0,10);
+  const other = loadAll().filter(r => roleOf(r) !== role);
+  try { localStorage.setItem(RK_KEY, JSON.stringify([...other, ...top])); } catch(e){}
+  return top.includes(entry) ? top.indexOf(entry) : -1; }
+const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function fmtDate(t){ try { return new Date(t).toLocaleDateString('es-AR', { day:'2-digit', month:'2-digit', year:'2-digit' }); } catch(e){ return ''; } }
+function rankHTML(hi, limit=10, list){ const a = (list || []).slice(0, limit);
+  if (!a.length) return '<p class="rank-empty">Todavía no hay puntajes. ¡Jugá una partida y quedá primero!</p>';
+  return `<table class="rank"><tr><th>#</th><th>Jugador</th><th class="n">Camiseta</th><th class="p">Puntos</th><th class="n">Fecha</th></tr>` +
+    a.map((r,i) => `<tr class="${(typeof hi==='string' ? r.k===hi : i===hi)?'me2':''}"><td>${i+1}</td><td>${esc(r.name)}</td><td class="n">${r.num!==''?'#'+esc(r.num):'–'}</td><td class="p">${r.score}</td><td class="n">${fmtDate(r.t)}</td></tr>`).join('') + '</table>'; }
+// ---- Ranking mundial (Firebase Realtime Database por REST) ----
+const clean = r => ({ name:String(r.name).slice(0,14), num:String(r.num||'').slice(0,2), score:Math.round(r.score), role:r.role==='gk'?'gk':'sh' });
+function getPend(){ try { return JSON.parse(localStorage.getItem(PEND_KEY) || '[]'); } catch(e){ return []; } }
+function setPend(a){ try { localStorage.setItem(PEND_KEY, JSON.stringify(a.slice(-20))); } catch(e){} }
+async function postOne(e){ const r = await fetch(RK_URL + '/ranking/' + roleOf(e) + '.json', { method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ ...clean(e), t:{'.sv':'timestamp'} }) });
+  if (!r.ok) throw new Error('post ' + r.status); return (await r.json()).name; }
+async function flushPending(){ let a = getPend(); const keep = [];
+  for (const e of a){ try { await postOne(e); } catch(x){ keep.push(e); } } setPend(keep); }
+async function fetchGlobal(role){ const r = await fetch(RK_URL + '/ranking/' + role + '.json?orderBy=%22score%22&limitToLast=10', { cache:'no-store' });
+  if (!r.ok) throw new Error('get ' + r.status); const o = await r.json() || {};
+  return Object.entries(o).map(([k,v]) => ({ k, ...v })).filter(v => v && typeof v.score === 'number').sort((x,y) => y.score - x.score || x.t - y.t).slice(0,10); }
+const rankOv = document.getElementById('rankOv'); let rankTab = RK_URL ? 'world' : 'local', rankRole = 'gk';
+async function renderRankBody(){ const body = document.getElementById('rankBody');
+  const tb = (grp, v, cur, label) => `<button type="button" class="toggle ${cur===v?'on':''}" data-${grp}="${v}">${label}</button>`;
+  body.innerHTML = `<div class="row" style="margin:0 0 10px">${tb('r','gk',rankRole,'🧤 Arqueros')}${tb('r','sh',rankRole,'🎯 Lanzadores')}</div>` +
+    (RK_URL ? `<div class="row" style="margin:0 0 12px">${tb('t','world',rankTab,'🌎 Mundial')}${tb('t','local',rankTab,'📱 Mi celular')}</div>` : '') + '<div id="rankList"></div>';
+  body.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { rankRole = b.dataset.r; renderRankBody(); });
+  body.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { rankTab = b.dataset.t; renderRankBody(); });
+  const box = document.getElementById('rankList'), role = rankRole;
+  if (rankTab === 'local'){ box.innerHTML = rankHTML(-1, 10, loadRank(role)); return; }
+  box.innerHTML = '<p class="rank-empty">Cargando ranking mundial…</p>';
+  try { await flushPending(); const g = await fetchGlobal(role); if (role === rankRole) box.innerHTML = rankHTML(-1, 10, g); }
+  catch(e){ if (role === rankRole) box.innerHTML = '<p class="rank-empty">No se pudo conectar. Revisá tu conexión e intentá de nuevo.</p>'; } }
+function openRank(){ if (mode==='gk' || mode==='shooter') rankRole = roleOf({role:mode}); rankOv.classList.remove('hidden'); renderRankBody(); }
+document.getElementById('btnRank').onclick = openRank;
+document.getElementById('rankClose').onclick = () => rankOv.classList.add('hidden');
+document.getElementById('rankClear').onclick = () => { if (confirm('¿Borrar el ranking guardado en este dispositivo? (El ranking mundial no se borra)')){ try { localStorage.removeItem(RK_KEY); } catch(e){} renderRankBody(); } };
+
 // ---------- Flujo de partida ----------
 function startLevel(){ shotNum = 0; levelSaves = 0; makeRoster(); newShot(); }
 function endLevel(){
@@ -1209,6 +1300,15 @@ function endLevel(){
   if (ok && levelIdx === LEVELS.length-1){ title = mode==='gk' ? '🏆 ¡Campeón del Mundo!' : '🏆 ¡Goleador del Mundial!'; btn = 'Jugar de nuevo'; next = 'restart'; }
   else if (ok){ title = `✅ ${lvl.name} superada`; btn = `Siguiente: ${LEVELS[levelIdx+1].name}`; next = 'next'; }
   else { title = '❌ Eliminado'; btn = 'Intentar de nuevo'; next = 'restart'; }
+  let rankPos = -1; const midRank = document.getElementById('midRank'); midRank.innerHTML = '';
+  if (next === 'restart' && score > 0){ rankPos = addRank({ name:myName(), num:me.num, score, t:Date.now(), role:(mode==='gk'?'gk':'sh') });
+    midRank.innerHTML = `<h3>${rankPos >= 0 ? '🏆 ¡Entraste al Top 10! Puesto ' + (rankPos+1) : 'Top 10'} · ${mode==='gk'?'Arqueros':'Lanzadores'}</h3>` + rankHTML(rankPos, 10, loadRank(mode==='gk'?'gk':'sh'));
+    if (RK_URL){ const entry = { name:myName(), num:me.num, score, role:(mode==='gk'?'gk':'sh') }; midRank.innerHTML = '<h3>🌎 Ranking mundial · '+(mode==='gk'?'Arqueros':'Lanzadores')+'</h3><p class="rank-empty">Enviando tu puntaje…</p>';
+      (async () => { let key = null;
+        try { await flushPending(); key = await postOne(entry); } catch(e){ setPend([...getPend(), entry]); }
+        try { const g = await fetchGlobal(entry.role); const inTop = key && g.some(r => r.k === key);
+          if (midRank.isConnected) midRank.innerHTML = `<h3>🌎 ${inTop ? '¡Entraste al ranking mundial! Puesto ' + (g.findIndex(r => r.k===key)+1) : 'Ranking mundial · Top 10'} · ${entry.role==='gk'?'Arqueros':'Lanzadores'}</h3>` + rankHTML(key, 10, g);
+        } catch(e){ midRank.innerHTML = `<h3>Top 10 en tu celular</h3>` + rankHTML(rankPos, 10, loadRank(entry.role)) + '<p class="rank-empty">Sin conexión: tu puntaje se enviará al ranking mundial la próxima vez.</p>'; } })(); } }
   document.getElementById('midTitle').textContent = title;
   document.getElementById('midStats').innerHTML = `<div>${mode==='gk'?'Atajadas':'Goles'} en el nivel</div><b>${levelSaves} / ${SHOTS_PER_LEVEL} (necesitabas ${NEED()})</b>
     <div>Efectividad total</div><b>${pct}%</b><div>Mejor racha</div><b>${best}</b><div>Puntaje</div><b>${score}</b>`;
@@ -1217,7 +1317,8 @@ function endLevel(){
   document.getElementById('mid').classList.remove('hidden'); state = 'mid';
 }
 function restart(){ levelIdx = 0; score = 0; streak = 0; best = 0; totalShots = 0; totalSaves = 0; hist = Array(9).fill(0); startLevel(); }
-function play(m){ ac(); hideBack(); if (touchMode) goFull(); mode = m; document.getElementById('menu').classList.add('hidden'); restart(); }
+function play(m){ readMe(); if (!me.name){ pNameEl.classList.add('bad'); pNameEl.focus(); menuSub.textContent = 'Escribí tu nombre para jugar'; setTimeout(() => pNameEl.classList.remove('bad'), 900); return; }
+  ac(); hideBack(); if (touchMode) goFull(); mode = m; document.getElementById('menu').classList.add('hidden'); restart(); }
 // menú en dos pasos: primero el rol, después sus instrucciones
 const modesEl = document.querySelector('.modes'), menuSub = document.getElementById('menuSub');
 function pickRole(r){ modesEl.classList.toggle('chosen', !!r);
@@ -1284,6 +1385,7 @@ cv.addEventListener('contextmenu', e => e.preventDefault());
 
 // ---------- Entrada ----------
 addEventListener('keydown', e => {
+  if (e.target && e.target.tagName === 'INPUT') return;
   if (e.code === 'KeyP' || (e.code === 'Escape' && paused)){ if (!e.repeat) togglePause(); e.preventDefault(); return; }
   if (paused){ if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault(); return; }
   keys[e.code] = true;
@@ -1296,7 +1398,7 @@ addEventListener('keydown', e => {
   if (k && KEYZONE[k] !== undefined) commit(KEYZONE[k]);
   if (e.code === 'Space'){ e.preventDefault(); if (!e.repeat) jump(); } }
   if (e.code.startsWith('Arrow')) e.preventDefault(); });
-addEventListener('keyup', e => { keys[e.code] = false; });
+addEventListener('keyup', e => { if (e.target && e.target.tagName === 'INPUT') return; keys[e.code] = false; });
 function inPoly(x,y,pts){ let ins=false; for (let i=0,j=pts.length-1;i<pts.length;j=i++){ const a=pts[i], b=pts[j]; if (((a.y>y)!==(b.y>y)) && (x < (b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x)) ins=!ins; } return ins; }
 function zoneAtScreen(x,y,tol=0){ if (!cam) return -1; let bestI = -1, bestD = tol;
   for (let i=0;i<9;i++){ const ps = zoneQuad(i).map(proj); if (!ps.every(Boolean)) continue; if (inPoly(x,y,ps)) return i;
