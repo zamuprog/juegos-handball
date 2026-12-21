@@ -157,6 +157,15 @@ main>.back{margin:0 0 6px}
 #bJump{background:#9ad0ff}
 #bDef{background:#c9a6ff;line-height:1.05}
 .pbtn small{display:block;font-size:13px;font-weight:700}
+#rosBox{background:#ffffff12;border-radius:12px;padding:10px 12px;margin:0 0 8px;text-align:left}
+#rosBox[hidden]{display:none}
+#rosBox h3{margin:0 0 2px;font-size:22px;text-align:center}
+#rosBox p{font-size:14px;margin:0 auto 8px;opacity:.85}
+.rrow{display:grid;grid-template-columns:78px 1fr 64px;gap:6px;align-items:center;margin:0 0 5px}
+.rrow span{font-size:14px;opacity:.8;font-weight:700}
+.rrow input{width:100%;box-sizing:border-box;min-height:38px;background:#0d1422;color:#fff;border:2px solid #ffffff40;border-radius:8px;padding:2px 10px;font:700 17px "Saira Condensed",sans-serif;user-select:text;-webkit-user-select:text}
+.rrow input:focus{outline:none;border-color:var(--y)}
+.rrow input.n{text-align:center}
 #opts.viewonly:not([hidden]){display:block}
 #opts.viewonly .opt:not(#oView){display:none}
 #helpBox{text-align:left;font-size:15px;line-height:1.35;background:#ffffff12;border-radius:12px;padding:10px 14px;margin:0 0 6px}
@@ -217,6 +226,11 @@ main>.back{margin:0 0 6px}
       <h2 id="ovT">Beach Handball</h2>
       <p id="ovP">Manejás a Minis Lomas Handball (camiseta azul): 3 jugadores y el arquero. Se juega a dos sets y cada set arranca 0 a 0. Un gol común vale 1; el giro 360°, la kempa en el aire y el gol de arquero valen 2. Tu jugador es el del aro blanco.</p>
       <div class="mini" id="ovBr" hidden></div>
+      <div id="rosBox" hidden>
+        <h3>Mi equipo: Minis Lomas</h3>
+        <p>Poné el nombre y el número de tus 4 jugadores. Cuando hagas un gol, el cartel dice quién lo hizo. Podés dejar un nombre vacío.</p>
+        <div id="rosRows"></div>
+      </div>
       <div id="helpBox" hidden></div>
       <div id="opts">
         <div class="opt" id="oMode"><span>Modo</span><button data-v="torneo" class="on">Torneo</button><button data-v="amistoso">Amistoso</button></div>
@@ -225,7 +239,7 @@ main>.back{margin:0 0 6px}
         <div class="opt" id="oView"><span>Cámara</span><button data-v="completa">Completa</button><button data-v="cerca" class="on">Cerca</button><button data-v="media">Mitad</button></div>
       </div>
       </div>
-      <div class="ovbtns"><button class="btn" id="ovB">Jugar</button><button class="ghost" id="ovR" hidden>Reiniciar torneo</button><button class="ghost" id="ovHelp" type="button">Cómo se juega</button></div>
+      <div class="ovbtns"><button class="btn" id="ovB">Jugar</button><button class="ghost" id="ovR" hidden>Reiniciar torneo</button><button class="ghost" id="ovRos" type="button">👕 Mi equipo</button><button class="ghost" id="ovHelp" type="button">Cómo se juega</button></div>
     </div></div>
   </div>
   <div class="pad" id="pad"><div class="joy" id="joy"><b id="knob"></b></div><div class="pbs"><button class="pbtn" id="bFoul">FALTA</button><button class="pbtn" id="bShot">TIRO</button><button class="pbtn" id="bPass">PASE</button><button class="pbtn" id="bJump">SALTO</button><button class="pbtn" id="bDef">DEF</button><button class="pbtn" id="bRun">CORRER</button></div></div>
@@ -290,11 +304,20 @@ let opt={diff:'normal',mins:3,mode:'torneo',view:'cerca',def:'30'},D=DIFF.normal
 function spotAt(gx,a,dist){
   return[gx?CW-dist:dist,clamp(200+a*170,14,CH-14)];
 }
+const RS_KEY='hb-beach-roster';
+let ROS=Array.from({length:4},(_,i)=>({n:'',u:String(NUM[0][i])}));
+try{const v=JSON.parse(localStorage.getItem(RS_KEY)||'null');if(Array.isArray(v)&&v.length===4)ROS=v.map((r,i)=>({n:String((r&&r.n)||'').slice(0,14),u:String((r&&r.u)||'').replace(/\D/g,'').slice(0,2)||String(NUM[0][i])}))}catch(e){}
+function rosSave(){try{localStorage.setItem(RS_KEY,JSON.stringify(ROS))}catch(e){}}
+(function(){const box=$('rosRows');
+  box.innerHTML=ROS.map((r,i)=>`<div class="rrow"><span>${i<3?'Jugador '+(i+1):'Arquero'}</span><input data-i="${i}" data-k="n" maxlength="14" placeholder="Nombre" autocomplete="off" autocapitalize="words" spellcheck="false" value="${r.n.replace(/"/g,'&quot;')}"><input class="n" data-i="${i}" data-k="u" inputmode="numeric" maxlength="2" placeholder="N°" autocomplete="off" value="${r.u}"></div>`).join('');
+  box.querySelectorAll('input').forEach(el=>{el.oninput=()=>{const i=+el.dataset.i;if(el.dataset.k==='u'){el.value=el.value.replace(/\D/g,'').slice(0,2);ROS[i].u=el.value}else ROS[i].n=el.value.trim().replace(/\s+/g,' ');rosSave()};
+    el.onblur=()=>{if(el.dataset.k==='u'&&el.value===''){const i=+el.dataset.i;ROS[i].u=String(NUM[0][i]);el.value=ROS[i].u;rosSave()}}});
+  $('ovRos').onclick=()=>{const h=$('rosBox');h.hidden=!h.hidden;if(!h.hidden)h.scrollIntoView({block:'nearest'})}})();
 function newGame(cup){
   const k=TEAMS[opp].r-3;D={...DIFF[opt.diff]};D.spd+=k*.03;D.gk+=k*.03;D.steal+=k*.02;D.ic+=k*.02;
   NAME=[TEAMS[0].n,TEAMS[opp].n];$('n1').textContent=NAME[1];$('c1').style.background=sw(opp);$('s0').textContent=0;$('s1').textContent=0;
   const P=[];
-  for(let t=0;t<2;t++)for(let i=0;i<4;i++)P.push({t,i,gk:i===3,x:0,y:0,vx:0,vy:0,fx:t?-1:1,fy:0,num:NUM[t][i],stun:0,cd:0,hold:0,air:0,jcd:0,fcd:0,fint:0,fdx:0,fdy:0,mark:null,skin:SKIN[(i*3+t*2)%7]});
+  for(let t=0;t<2;t++)for(let i=0;i<4;i++)P.push({t,i,gk:i===3,x:0,y:0,vx:0,vy:0,fx:t?-1:1,fy:0,num:t===0?+ROS[i].u:NUM[t][i],nm:t===0?ROS[i].n:'',stun:0,cd:0,hold:0,air:0,jcd:0,fcd:0,fint:0,fdx:0,fdy:0,mark:null,skin:SKIN[(i*3+t*2)%7]});
   const HL=opt.mins*60;S={P,ball:{x:CW/2,y:200,vx:0,vy:0,owner:null,state:'held',lastT:0,tried:new Set,passer:null,target:null,nc:0,trail:[]},
      cup:!!cup,stam:1,score:[0,0],clock:0,halfLen:HL,ggT:0,half:1,state:'play',dead:null,ctl:null,banner:null,charge:-1,form:[FORMS.includes(opt.def)?opt.def:'30','30'],cfT:25,slow:false,pT:0,pTeam:-1,pWarn:false,pTick:0,stats:[[0,0],[0,0]],sets:[0,0],setRes:[],gg:false,tricks:[0,0]};
   side=0;kickoff(0);cam.snap=true;cam.half=null;
@@ -597,7 +620,9 @@ function goal(t){
   S.score[t]+=pts;if(pts>1)S.tricks[t]++;$('s'+t).textContent=S.score[t];sfx(t===0?'goal':'goalThem');
   b.vx*=.2;b.vy*=.2;b.state='dead';b.owner=null;
   const gg=S.gg,next=gg?()=>endSet(t):()=>gkRestart(1-t),tail=pts>1?' +2 · '+trick:'';
-  banner(gg?(t===0?'¡GOL DE ORO! Set tuyo':'Gol de oro de '+NAME[1]):(t===0?'¡GOOOL!':'Gol de '+NAME[1])+tail,t===0?(pts>1?'#ffd23f':'#8cc4ff'):'#ffb3b3');S.dead={t:gg?2:1.8,fn:next};
+  const sc=t===0?(b.passer&&b.passer.gk&&trick==='Gol de arquero'?b.passer:b.shooter):null, who=sc&&sc.t===0?(sc.nm?sc.nm.toUpperCase()+' ':'')+'#'+sc.num:'', named=!!(who&&sc.nm);
+  const txt=gg?(t===0?(named?'¡GOL DE ORO DE '+who+'! Set tuyo':'¡GOL DE ORO! Set tuyo'+(who?' '+who:'')):'Gol de oro de '+NAME[1]):(t===0?(named?'¡GOL DE '+who+'!':'¡GOOOL!'+(who?' '+who:'')):'Gol de '+NAME[1])+tail;
+  banner(txt,t===0?(pts>1?'#ffd23f':'#8cc4ff'):'#ffb3b3');if(t===0&&who)S.banner.life=2.2;S.dead={t:gg?2:1.8,fn:next};
 }
 function setTxt(){return S.setRes.map(r=>r[0]+'–'+r[1]).join(', ')}
 function endHalf(){
@@ -939,6 +964,7 @@ $('helpBox').innerHTML='<div class="hfoot">'+document.querySelector('.foot').inn
 $('ovHelp').onclick=()=>{const h=$('helpBox');h.hidden=!h.hidden;if(!h.hidden)h.scrollIntoView({block:'nearest'})};
 const KM={ArrowUp:1,ArrowDown:1,ArrowLeft:1,ArrowRight:1,w:1,a:1,s:1,d:1,Shift:1,c:1};let runT=false;
 addEventListener('keydown',e=>{
+  if(e.target&&e.target.tagName==='INPUT')return;
   const k=e.key.length===1?e.key.toLowerCase():e.key;
   if(KM[k]){keys[k]=true;if(k.startsWith('Arrow'))e.preventDefault()}
   if(e.repeat)return;
@@ -954,7 +980,7 @@ addEventListener('keydown',e=>{
   else if(k==='r')cycleDef();
   else if(k==='1'||k==='2'||k==='3')setDef(FORMS[+k-1]);
 });
-addEventListener('keyup',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;if(KM[k])keys[k]=false;if(k==='k'||k==='x')shotUp()});
+addEventListener('keyup',e=>{if(e.target&&e.target.tagName==='INPUT')return;const k=e.key.length===1?e.key.toLowerCase():e.key;if(KM[k])keys[k]=false;if(k==='k'||k==='x')shotUp()});
 addEventListener('blur',()=>{keys={};shotUp()});
 /* táctil */
 const pad=$('pad'),jb=$('joy'),kn=$('knob');
